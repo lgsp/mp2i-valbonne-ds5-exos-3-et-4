@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DS MP2I 2025-2026 — Corrections complètes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="ds-header">
+  <div class="ds-meta">MP2I · 2025-2026 · Lycée international de Valbonne · DS 5 (4h)</div>
+  <h1 class="ds-title">Informatique<br><em>— Corrections</em></h1>
+  <p class="ds-sub">LZW · Huffman · Boyer-Moore-Horspool · KMP · Cordes OCaml · Distance de Levenshtein</p>
+  <div class="ex-pills">
+    <a href="#ex3" class="pill pill-3" onclick="openEx('ex3')">Ex.3 Cordes (OCaml)</a>
+    <a href="#ex4" class="pill pill-4" onclick="openEx('ex4')">Ex.4 Levenshtein</a>
+  </div>
+</header>
+
+<div class="progress-strip">
+  <div class="progress-label">Progression</div>
+  <div class="progress-track"><div class="progress-bar" id="progBar" style="width:0%"></div></div>
+  <div class="progress-count" id="progCount">0 / 4</div>
+</div>
+
+<div class="page">
+
+
+
+<!-- ═══════════════════════════════════════════════
+     EXERCICE 3 — CORDES (OCAML)
+═══════════════════════════════════════════════ -->
+<div class="exo-card" data-ex="3" id="ex3">
+  <div class="exo-header" onclick="toggleEx('ex3')">
+    <div class="exo-num">3</div>
+    <div class="exo-info">
+      <div class="exo-title">Structure de corde en OCaml</div>
+      <div class="exo-desc">Arbre binaire strict · length · height · get · concat · split · insert · delete · replace</div>
+    </div>
+    <div class="exo-badge">OCaml</div>
+    <div class="exo-chevron"></div>
+  </div>
+  <div class="exo-body">
+
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Types</div><div class="q-title">Définition du type <code>rope</code></div></div>
+      <div class="q-body">
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q0e3','ocaml',this)">OCaml — types de base</button></div>
+          <div class="code-panel active" id="q0e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-dl" onclick="dl('q0e3-ocaml','rope_types.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q0e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q0e3-ocaml-ed" spellcheck="false">type rope =
+  | Leaf of int * string          (* longueur totale, chaîne *)
+  | Concat of int * int * rope * rope
+  (* longueur totale, hauteur, sous-arbre gauche, sous-arbre droit *)
+
+let max_leaf_length = 10   (* constante : longueur maximale des feuilles *)
+
+(* Corde vide *)
+let empty_rope = Leaf (0, "")
+
+(* Exemple du sujet *)
+let example_rope =
+  Concat (65, 3,
+    Concat (47, 2,
+      Concat (19, 1, Leaf (8, "L'info"), Leaf (11, "rmatique, c")),
+      Concat (28, 1, Leaf (13, "'est ecolo"), Leaf (15, "gique, on cree"))),
+    Concat (18, 1, Leaf (7, " plein "), Leaf (11, "d'arbres.")))</textarea>
+            <div class="code-out" id="q0e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q21 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q21</div><div class="q-title">Fonctions <code>length</code> et <code>height</code></div></div>
+      <div class="q-body">
+        <p class="q-enonce">En temps constant (les informations sont stockées dans les nœuds).</p>
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q21e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q21e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q21e3-ocaml')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q21e3-ocaml','rope_length_height.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q21e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q21e3-ocaml-ed" spellcheck="false">(* length : rope -> int — O(1) *)
+let length = function
+  | Leaf (n, _)          -> n
+  | Concat (n, _, _, _)  -> n
+
+(* height : rope -> int — O(1) — convention : feuille a hauteur 0 *)
+let height = function
+  | Leaf _               -> 0
+  | Concat (_, h, _, _)  -> h
+
+let () =
+  Printf.printf "length example_rope = %d  (attendu 65)\n" (length example_rope);
+  Printf.printf "height example_rope = %d  (attendu 3)\n"  (height example_rope);
+  Printf.printf "length empty_rope   = %d  (attendu 0)\n"  (length empty_rope);
+  Printf.printf "height empty_rope   = %d  (attendu 0)\n"  (height empty_rope)</textarea>
+            <div class="code-out" id="q21e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q22 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q22</div><div class="q-title">Fonction <code>get</code> — O(h)</div></div>
+      <div class="q-body">
+        <p class="q-enonce">Accéder au caractère d'indice i dans la corde. O(h) où h est la hauteur.</p>
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q22e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q22e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q22e3-ocaml')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q22e3-ocaml','rope_get.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q22e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q22e3-ocaml-ed" spellcheck="false">(*
+   get i r : caractère à l'indice i dans la corde r
+   Précondition : 0 <= i < length r
+   Complexité   : O(height r)
+*)
+let rec get i = function
+  | Leaf (_, s)          -> s.[i]
+  | Concat (_, _, g, d)  ->
+    let lg = length g in
+    if i < lg then get i g
+    else get (i - lg) d
+
+let () =
+  let r = example_rope in
+  Printf.printf "get 0  = '%c'  (attendu 'L')\n" (get 0 r);
+  Printf.printf "get 1  = '%c'  (attendu '\\')\n" (get 1 r);
+  Printf.printf "get 64 = '%c'  (attendu '.')\n"  (get 64 r)</textarea>
+            <div class="code-out" id="q22e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q23 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q23</div><div class="q-title">Fonction <code>concat0</code> — concaténation simple O(1)</div></div>
+      <div class="q-body">
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q23e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q23e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q23e3-ocaml')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q23e3-ocaml','rope_concat0.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q23e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q23e3-ocaml-ed" spellcheck="false">(*
+   concat0 r1 r2 : concaténation simple sans simplification
+   Utilise les informations des deux cordes pour construire le nœud.
+   O(1) — ne traverse pas les arbres.
+*)
+let concat0 r1 r2 =
+  Concat (length r1 + length r2,
+          1 + max (height r1) (height r2),
+          r1, r2)
+
+let () =
+  let r1 = Leaf (5, "hello") in
+  let r2 = Leaf (6, " world") in
+  let r  = concat0 r1 r2 in
+  Printf.printf "length (concat0 r1 r2) = %d  (attendu 11)\n" (length r);
+  Printf.printf "height (concat0 r1 r2) = %d  (attendu 1)\n"  (height r)</textarea>
+            <div class="code-out" id="q23e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q24 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q24</div><div class="q-title">Fonction <code>concat</code> — O(1) avec simplifications</div></div>
+      <div class="q-body">
+        <p class="q-enonce">Simplifications : (1) corde vide → retourner l'autre ; (2) deux feuilles dont la somme ≤ max_leaf_length → une seule feuille ; (3) feuille + Concat dont un sous-arbre est une feuille, côté adjacent ≤ max_leaf_length → fusionner les deux feuilles.</p>
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q24e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q24e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q24e3-ocaml')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q24e3-ocaml','rope_concat.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q24e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q24e3-ocaml-ed" spellcheck="false">(*
+   concat r1 r2 : concaténation avec simplifications — O(1)
+   Simplifications pour limiter la croissance de la hauteur :
+   1. r1 ou r2 vide → retourner l'autre
+   2. Leaf s1 ^ Leaf s2, |s1|+|s2| <= max_leaf_length → Leaf (s1^s2)
+   3. Leaf s1 ^ Concat(_,_,Leaf s2,r), |s1|+|s2| <= max → Concat(Leaf(s1^s2),r)
+   4. Concat(_,_,r,Leaf s1) ^ Leaf s2, |s1|+|s2| <= max → Concat(r,Leaf(s1^s2))
+*)
+let concat r1 r2 =
+  (* Cas 1 : corde vide *)
+  if length r1 = 0 then r2
+  else if length r2 = 0 then r1
+  else match r1, r2 with
+  (* Cas 2 : deux feuilles *)
+  | Leaf (n1, s1), Leaf (n2, s2) when n1 + n2 <= max_leaf_length ->
+    Leaf (n1 + n2, s1 ^ s2)
+  (* Cas 3 : feuille à gauche + Concat dont fils gauche est feuille *)
+  | Leaf (n1, s1), Concat (_, _, Leaf (n2, s2), r)
+    when n1 + n2 <= max_leaf_length ->
+    concat0 (Leaf (n1+n2, s1^s2)) r
+  (* Cas 4 : Concat dont fils droit est feuille + feuille à droite *)
+  | Concat (_, _, r, Leaf (n1, s1)), Leaf (n2, s2)
+    when n1 + n2 <= max_leaf_length ->
+    concat0 r (Leaf (n1+n2, s1^s2))
+  (* Cas général *)
+  | _ -> concat0 r1 r2
+
+let () =
+  let r1 = Leaf (5, "hello") in
+  let r2 = Leaf (6, " world") in
+  let r  = concat r1 r2 in
+  Printf.printf "concat Leaf \"hello\" Leaf \" world\" : length=%d, type=%s\n"
+    (length r)
+    (match r with Leaf _ -> "Leaf (fusionné)" | Concat _ -> "Concat")</textarea>
+            <div class="code-out" id="q24e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q25 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q25</div><div class="q-title">Fonction <code>insert</code> depuis <code>split</code></div></div>
+      <div class="q-body">
+        <p class="q-enonce"><code>insert i r1 r2</code> : insère le texte de r2 dans r1 juste après le préfixe de longueur i.</p>
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q25e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q25e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q25e3-ocaml')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q25e3-ocaml','rope_insert.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q25e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q25e3-ocaml-ed" spellcheck="false">(*
+   insert i r1 r2 : insère le texte de r2 juste après le préfixe de longueur i de r1
+   = concat (concat prefixe r2) suffixe
+   où (prefixe, suffixe) = split i r1
+   Complexité : surcoût constant par rapport à split
+*)
+let insert i r1 r2 =
+  let (pref, suf) = split i r1 in
+  concat (concat pref r2) suf
+
+(* Note : split doit être implémentée (Q27).
+   Ici on utilise split comme hypothèse. *)
+
+(* Test avec une implémentation de split simplifiée *)
+let rec split i = function
+  | Leaf (_, s) ->
+    (Leaf (i, String.sub s 0 i),
+     Leaf (String.length s - i, String.sub s i (String.length s - i)))
+  | Concat (_, _, g, d) ->
+    let lg = length g in
+    if i <= lg then
+      let (gl, gr) = split i g in
+      (gl, concat gr d)
+    else
+      let (dl, dr) = split (i - lg) d in
+      (concat g dl, dr)
+
+let () =
+  let r = Leaf (11, "hello world") in
+  let ins = Leaf (7, "OCAML ") in
+  let res = insert 5 r ins in
+  Printf.printf "insert 5 \"hello world\" \"OCAML \" :\n";
+  (* Reconstituer la chaîne *)
+  let rec to_string = function
+    | Leaf (_, s) -> s
+    | Concat (_, _, g, d) -> to_string g ^ to_string d
+  in
+  Printf.printf "  résultat = \"%s\"\n  (attendu \"helloOCAML  world\")\n" (to_string res)</textarea>
+            <div class="code-out" id="q25e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q26 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q26</div><div class="q-title">Fonction <code>delete</code> depuis <code>split</code></div></div>
+      <div class="q-body">
+        <p class="q-enonce"><code>delete i len r</code> : supprime le facteur de longueur len commençant après le préfixe de longueur i.</p>
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q26e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q26e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q26e3-ocaml')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q26e3-ocaml','rope_delete.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q26e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q26e3-ocaml-ed" spellcheck="false">(*
+   delete i len r : supprime le facteur de longueur len après le préfixe de longueur i
+   = concat pref reste_apres_suppression
+   où (pref, apres_pref) = split i r
+   et (_, suf) = split len apres_pref
+   Complexité : surcoût constant par rapport à split
+*)
+let delete i len r =
+  let (pref, apres) = split i r in
+  let (_, suf)      = split len apres in
+  concat pref suf
+
+let () =
+  let r = Leaf (11, "hello world") in
+  let res = delete 5 1 r in   (* supprimer l'espace en position 5 *)
+  let rec to_string = function
+    | Leaf (_, s) -> s
+    | Concat (_, _, g, d) -> to_string g ^ to_string d
+  in
+  Printf.printf "delete 5 1 \"hello world\" = \"%s\"\n  (attendu \"helloworld\")\n"
+    (to_string res)</textarea>
+            <div class="code-out" id="q26e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q27 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q27</div><div class="q-title">Fonction <code>split</code> — O(h)</div></div>
+      <div class="q-body">
+        <p class="q-enonce">split i r : renvoie (préfixe de longueur i, suffixe). Complexité O(h).</p>
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q27e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q27e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q27e3-ocaml')">▶ Simuler</button><button class="btn tb-btn tb-dl" onclick="dl('q27e3-ocaml','rope_split.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q27e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q27e3-ocaml-ed" spellcheck="false">(*
+   split i r : (pref, suf) tel que pref représente r[0..i-1] et suf r[i..n-1]
+   Précondition : 0 <= i <= length r
+   Complexité   : O(h) où h = height r
+   Utilise String.sub (O(len) mais len <= max_leaf_length → O(1))
+*)
+let rec split i = function
+  | Leaf (n, s) ->
+    (* Cas feuille : découper la chaîne *)
+    (Leaf (i, String.sub s 0 i),
+     Leaf (n - i, String.sub s i (n - i)))
+  | Concat (_, _, g, d) ->
+    let lg = length g in
+    if i = lg then (g, d)           (* découpe exacte sur un sous-arbre *)
+    else if i < lg then begin
+      (* Le point de découpe est dans g *)
+      let (gl, gr) = split i g in
+      (gl, concat gr d)
+    end else begin
+      (* Le point de découpe est dans d *)
+      let (dl, dr) = split (i - lg) d in
+      (concat g dl, dr)
+    end
+
+let () =
+  let r = example_rope in
+  (* split à 33 : "L'informatique, c'est ecolo" + reste *)
+  let (p, s) = split 33 r in
+  let rec to_s = function Leaf(_,str)->str | Concat(_,_,g,d)->to_s g^to_s d in
+  Printf.printf "split 33 example :\n";
+  Printf.printf "  pref = \"%s...\"\n" (String.sub (to_s p) 0 (min 25 (String.length (to_s p))));
+  Printf.printf "  length pref = %d  (attendu 33)\n" (length p);
+  Printf.printf "  length suf  = %d  (attendu 32)\n" (length s)</textarea>
+            <div class="code-out" id="q27e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q28 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q28</div><div class="q-title">Remplacement d'une occurrence à l'indice i</div></div>
+      <div class="q-body">
+        <p>Si le motif <code>r_out</code> a été trouvé à l'indice i dans la corde r, l'expression pour remplacer cette occurrence par <code>r_in</code> est :</p>
+        <span class="formula">concat (concat (fst (split i r)) r_in) (snd (split (i + length r_out) r))</span>
+        <p>Ou de manière équivalente avec <code>delete</code> et <code>insert</code> :</p>
+        <span class="formula">insert i r_in (delete i (length r_out) r)</span>
+      </div>
+    </div>
+
+    <!-- Q29 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q29</div><div class="q-title">Fonction <code>replace</code> — toutes les occurrences</div></div>
+      <div class="q-body">
+        <p class="q-enonce"><code>replace r r_out r_in</code> remplace toutes les occurrences non superposées de r_out par r_in. Préciser le sens de parcours de find_all.</p>
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q29e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q29e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q29e3-ocaml')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q29e3-ocaml','rope_replace.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q29e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q29e3-ocaml-ed" spellcheck="false">(*
+   replace r r_out r_in :
+     remplace toutes les occurrences non superposées de r_out dans r par r_in.
+   On suppose find_all : rope -> rope -> int list donnant les indices
+   dans l'ordre DÉCROISSANT (de droite à gauche).
+   
+   Pourquoi décroissant ? Parce que remplacer une occurrence modifie les
+   indices des occurrences suivantes (à droite). En traitant de droite à
+   gauche, les indices des occurrences à gauche restent valides.
+*)
+let replace r r_out r_in =
+  (* find_all donne les indices en ordre décroissant *)
+  (* (si croissant, il faudrait ajuster les indices à chaque remplacement) *)
+  let indices = (* find_all r r_out *) [] in  (* <- à connecter avec find_all *)
+  let len_out = length r_out in
+  List.fold_left
+    (fun acc_r i ->
+       (* Pour chaque indice (de droite à gauche) : remplacer l'occurrence *)
+       let (pref, apres) = split i acc_r in
+       let (_, suf)      = split len_out apres in
+       concat (concat pref r_in) suf)
+    r
+    indices
+
+(*
+   Note : si find_all donnait des indices en ordre croissant, il faudrait
+   ajuster chaque indice par le décalage cumulé (diff de longueur entre r_in et r_out).
+   L'ordre décroissant évite cette complication.
+*)
+let () =
+  Printf.printf "replace : implémentation prête (nécessite find_all)\n"</textarea>
+            <div class="code-out" id="q29e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q30 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q30</div><div class="q-title">Fonction <code>search_from</code></div></div>
+      <div class="q-body">
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q30e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q30e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-dl" onclick="dl('q30e3-ocaml','rope_search_from.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q30e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q30e3-ocaml-ed" spellcheck="false">(*
+   search_from i0 r_texte r_motif : int option
+   Donne l'indice de la première fenêtre du texte à partir de i0
+   où on peut trouver le motif.
+   Retourne Some i ou None.
+   Utilise check_window (fourni) qui vérifie une fenêtre et effectue
+   le prétraitement si nécessaire (via all_info : (rope, info) Hashtbl.t).
+*)
+let search_from i0 r_texte r_motif =
+  let n = length r_texte in
+  let m = length r_motif in
+  if m = 0 then Some i0   (* motif vide : trouvé immédiatement *)
+  else begin
+    let result = ref None in
+    let i = ref i0 in
+    while !result = None && !i <= n - m do
+      let (i_apres, j_apres, found) =
+        check_window r_texte r_motif !i 0 in
+      if found then result := Some !i
+      else if j_apres > 0 then
+        (* avancer selon le décalage KMP *)
+        i := i_apres
+      else
+        i := !i + 1
+    done;
+    !result
+  end
+
+(* Note : check_window est supposé disponible, cf. Q31 pour retrieve_info_for *)</textarea>
+            <div class="code-out" id="q30e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q31 -->
+    <div class="q-wrap" data-ex="3">
+      <div class="q-head"><div class="q-tag">Q31</div><div class="q-title">Fonction <code>retrieve_info_for</code></div></div>
+      <div class="q-body">
+        <p class="q-enonce">La variable globale <code>all_info : (rope, info) Hashtbl.t</code> associe à chaque corde-motif ses informations de prétraitement. <code>retrieve_info_for</code> récupère (ou calcule) ces informations.</p>
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q31e3','ocaml',this)">OCaml</button></div>
+          <div class="code-panel active" id="q31e3-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-dl" onclick="dl('q31e3-ocaml','retrieve_info.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q31e3-ocaml')">↺</button></div>
+            <textarea class="ce" id="q31e3-ocaml-ed" spellcheck="false">(*
+   all_info : (rope, info) Hashtbl.t
+   info est le type des informations de prétraitement (table de décalage BMH
+   ou table préfixe KMP selon l'algorithme choisi).
+   
+   retrieve_info_for : rope -> info
+   Cherche dans all_info ; si absent, calcule avec compute_info, stocke et retourne.
+*)
+
+(* Supposons info = int array (table de décalage BMH ou préfixe KMP) *)
+
+let all_info : (rope * int array) Hashtbl.t = Hashtbl.create 16
+
+let retrieve_info_for m =
+  (* On cherche m dans la table globale *)
+  match Hashtbl.find_opt all_info m with
+  | Some (_, info) -> info     (* déjà calculé *)
+  | None ->
+    (* Calculer les infos de prétraitement *)
+    let info = compute_info m in
+    Hashtbl.add all_info m (m, info);
+    info
+
+(* compute_info doit être définie selon l'algorithme (BMH ou KMP).
+   Pour BMH sur une corde : construire la table dec[256] en
+   parcourant le motif caractère par caractère via get. *)
+let compute_info m =
+  let lm = length m in
+  let dec = Array.make 256 lm in
+  for j = 0 to lm - 2 do
+    let c = Char.code (get j m) in
+    dec.(c) <- lm - 1 - j
+  done;
+  dec</textarea>
+            <div class="code-out" id="q31e3-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /ex3 -->
+
+
+
+<!-- ═══════════════════════════════════════════════
+     EXERCICE 4 — DISTANCE DE LEVENSHTEIN
+═══════════════════════════════════════════════ -->
+<div class="exo-card" data-ex="4" id="ex4">
+  <div class="exo-header" onclick="toggleEx('ex4')">
+    <div class="exo-num">4</div>
+    <div class="exo-info">
+      <div class="exo-title">Distance de Levenshtein</div>
+      <div class="exo-desc">Programmation dynamique · lev(KITTEN, SITTING) · chemin optimal</div>
+    </div>
+    <div class="exo-badge">Algo / DP</div>
+    <div class="exo-chevron"></div>
+  </div>
+  <div class="exo-body">
+
+    <!-- Q32 -->
+    <div class="q-wrap" data-ex="4">
+      <div class="q-head"><div class="q-tag">Q32</div><div class="q-title">Passer du mot vide à un mot quelconque</div></div>
+      <div class="q-body">
+        <p>Pour passer du mot vide ε à un mot v de longueur n, il faut effectuer <strong>n insertions</strong>. La plus courte séquence d'opérations est donc de longueur <strong>|v|</strong>.</p>
+        <span class="formula">lev(ε, v) = |v|</span>
+      </div>
+    </div>
+
+    <!-- Q33 -->
+    <div class="q-wrap" data-ex="4">
+      <div class="q-head"><div class="q-tag">Q33</div><div class="q-title">Passer d'un mot quelconque au mot vide</div></div>
+      <div class="q-body">
+        <p>Pour passer d'un mot u de longueur m au mot vide ε, il faut effectuer <strong>m suppressions</strong>.</p>
+        <span class="formula">lev(u, ε) = |u|</span>
+      </div>
+    </div>
+
+    <!-- Q34 -->
+    <div class="q-wrap" data-ex="4">
+      <div class="q-head"><div class="q-tag">Q34</div><div class="q-title">Relation de récurrence</div></div>
+      <div class="q-body">
+        <p>Connaissant lev(u_{0..i-1}, v_{0..j-1}), lev(u_{0..i-1}, v_{0..j}) et lev(u_{0..i}, v_{0..j-1}), calculer lev(u_{0..i}, v_{0..j}) :</p>
+        <div class="formula">lev(u₀.ᵢ, v₀.ⱼ) = min(
+  lev(u₀.ᵢ₋₁, v₀.ⱼ₋₁) + (0 si uᵢ = vⱼ, 1 sinon),  ← substitution/match
+  lev(u₀.ᵢ₋₁, v₀.ⱼ)   + 1,                           ← suppression de uᵢ
+  lev(u₀.ᵢ,   v₀.ⱼ₋₁) + 1                             ← insertion de vⱼ
+)</div>
+        <p>La valeur lev(u_{0..i-1}, v_{0..j-1}) correspond à aligner uᵢ avec vⱼ (coût 0 si identiques, 1 sinon — substitution).</p>
+      </div>
+    </div>
+
+    <!-- Q35 -->
+    <div class="q-wrap" data-ex="4">
+      <div class="q-head"><div class="q-tag">Q35</div><div class="q-title">lev(KITTEN, SITTING) — matrice et chemin</div></div>
+      <div class="q-body">
+        <p>u = KITTEN (longueur 6), v = SITTING (longueur 7).</p>
+
+        <div class="trace-wrap">
+          <table class="trace-table">
+            <tr>
+              <th></th><th></th><th>S</th><th>I</th><th>T</th><th>T</th><th>I</th><th>N</th><th>G</th>
+            </tr>
+            <tr><td class="hdr"></td><td class="code">0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+            <tr><td class="hdr">K</td><td>1</td><td class="diag">1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+            <tr><td class="hdr">I</td><td>2</td><td>2</td><td class="diag">1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+            <tr><td class="hdr">T</td><td>3</td><td>3</td><td>2</td><td class="diag">1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+            <tr><td class="hdr">T</td><td>4</td><td>4</td><td>3</td><td>2</td><td class="diag">1</td><td>2</td><td>3</td><td>4</td></tr>
+            <tr><td class="hdr">E</td><td>5</td><td>5</td><td>4</td><td>3</td><td>2</td><td class="diag">2</td><td>3</td><td>4</td></tr>
+            <tr><td class="hdr">N</td><td>6</td><td>6</td><td>5</td><td>4</td><td>3</td><td>3</td><td class="diag path">2</td><td>3</td></tr>
+            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="path">3</td></tr>
+          </table>
+        </div>
+
+        <p><strong>lev(KITTEN, SITTING) = 3</strong></p>
+        <p>Opérations correspondant au chemin (coin en bas à droite) :</p>
+        <ol>
+          <li>K → S : substitution (K par S)</li>
+          <li>E → I : substitution (E par I)</li>
+          <li>Insertion de G en fin</li>
+        </ol>
+        <p>Chemin dans la matrice : diagonale K→S (coût 1), diagonale I=I (0), diagonale T=T (0), diagonale T=T (0), diagonale E→I (1), diagonale N=N (0), insertion G (1).</p>
+
+        <div class="code-wrap">
+          <div class="code-tabs"><button class="code-tab act-ocaml" onclick="switchTab('q35e4','ocaml',this)">OCaml — Levenshtein</button><button class="code-tab" onclick="switchTab('q35e4','c',this)">C</button></div>
+          <div class="code-panel active" id="q35e4-ocaml">
+            <div class="code-toolbar"><div class="lang-dot dot-ocaml"></div><div class="lang-label">OCaml</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q35e4-ocaml')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q35e4-ocaml','levenshtein.ml')">↓ .ml</button><button class="btn tb-btn" onclick="reset('q35e4-ocaml')">↺</button></div>
+            <textarea class="ce" id="q35e4-ocaml-ed" spellcheck="false">(*
+   levenshtein u v : distance de Levenshtein entre u et v
+   Programmation dynamique en O(|u| × |v|) temps et espace.
+*)
+let levenshtein u v =
+  let m = String.length u and n = String.length v in
+  (* mat.(i).(j) = lev(u[0..i-1], v[0..j-1]) *)
+  let mat = Array.init (m+1) (fun i ->
+    Array.init (n+1) (fun j -> if i=0 then j else if j=0 then i else 0)
+  ) in
+  for i = 1 to m do
+    for j = 1 to n do
+      let subst = if u.[i-1] = v.[j-1] then 0 else 1 in
+      mat.(i).(j) <- min (mat.(i-1).(j-1) + subst)
+                        (min (mat.(i-1).(j) + 1)
+                             (mat.(i).(j-1) + 1))
+    done
+  done;
+  mat.(m).(n)
+
+let () =
+  Printf.printf "lev(KITTEN, SITTING) = %d  (attendu 3)\n"
+    (levenshtein "KITTEN" "SITTING");
+  Printf.printf "lev(\"chat\", \"chien\")  = %d\n"
+    (levenshtein "chat" "chien");
+  Printf.printf "lev(\"\", \"abcde\")      = %d  (attendu 5)\n"
+    (levenshtein "" "abcde");
+  Printf.printf "lev(\"abcde\", \"\")      = %d  (attendu 5)\n"
+    (levenshtein "abcde" "")</textarea>
+            <div class="code-out" id="q35e4-ocaml-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+          <div class="code-panel" id="q35e4-c">
+            <div class="code-toolbar"><div class="lang-dot dot-c"></div><div class="lang-label">C</div><div class="tb-space"></div><button class="tb-btn tb-run" onclick="run('q35e4-c')">▶ Simuler</button><button class="tb-btn tb-dl" onclick="dl('q35e4-c','levenshtein.c')">↓ .c</button><button class="btn tb-btn" onclick="reset('q35e4-c')">↺</button></div>
+            <textarea class="ce" id="q35e4-c-ed" spellcheck="false">#include <stdio.h>
+#include <string.h>
+#define MAXN 200
+
+int levenshtein(char u[], char v[]) {
+    int m = strlen(u), n = strlen(v);
+    int mat[MAXN+1][MAXN+1];
+    for (int i = 0; i <= m; i++) mat[i][0] = i;
+    for (int j = 0; j <= n; j++) mat[0][j] = j;
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            int subst = (u[i-1] == v[j-1]) ? 0 : 1;
+            int v1 = mat[i-1][j-1] + subst;
+            int v2 = mat[i-1][j] + 1;
+            int v3 = mat[i][j-1] + 1;
+            mat[i][j] = (v1 < v2 ? v1 : v2) < v3 ?
+                        (v1 < v2 ? v1 : v2) : v3;
+        }
+    }
+    return mat[m][n];
+}
+
+int main() {
+    printf("lev(KITTEN,SITTING) = %d (attendu 3)\n",
+           levenshtein("KITTEN","SITTING"));
+    printf("lev(chat,chien)     = %d\n", levenshtein("chat","chien"));
+    return 0;
+}</textarea>
+            <div class="code-out" id="q35e4-c-out"><div class="out-label">sortie</div><div class="out-text"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /ex4 -->
+
+<!-- CONTACT -->
+<div class="exo-card" data-ex="1" id="contact" style="margin-top:48px">
+  <div class="exo-header" onclick="toggleEx('contact')">
+    <div class="exo-num" style="font-size:1.4rem">📞</div>
+    <div class="exo-info"><div class="exo-title">Contact &amp; Rendez-vous</div><div class="exo-desc">Formulaire · Élèves · Professeurs · Parents</div></div>
+    <div class="exo-chevron"></div>
+  </div>
+  <div class="exo-body">
+    <p style="margin-top:14px;margin-bottom:16px;font-size:.88rem;color:rgba(13,13,18,.55)">Scannez un QR code ou cliquez sur le lien correspondant à votre profil.</p>
+    <div class="cta-grid">
+      <div class="cta-card"><div class="cta-icon">📋</div><div class="cta-title">Formulaire de retour</div><div class="cta-desc">Signaler une erreur ou poser une question.</div><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&color=0d0d12&bgcolor=f7f5f0&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" width="140" loading="lazy" style="border-radius:6px"><a class="cta-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank">Google Forms ↗</a></div>
+      <div class="cta-card"><div class="cta-icon">🎓</div><div class="cta-title">Élèves — 30 min</div><div class="cta-desc">Créneau individuel pour un point pédagogique.</div><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&color=0d0d12&bgcolor=f7f5f0&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2F30min" width="140" loading="lazy" style="border-radius:6px"><a class="cta-link" href="https://calendly.com/didaskalosmanthanon/30min" target="_blank">Calendly ↗</a></div>
+      <div class="cta-card"><div class="cta-icon">🏫</div><div class="cta-title">Professeurs — 45 min</div><div class="cta-desc">Formation, collaboration ou partenariat.</div><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&color=0d0d12&bgcolor=f7f5f0&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fappel-pro-formation-ou-collaboration-45-min" width="140" loading="lazy" style="border-radius:6px"><a class="cta-link" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" target="_blank">Calendly ↗</a></div>
+      <div class="cta-card"><div class="cta-icon">👨‍👩‍👧</div><div class="cta-title">Parents — 15 min</div><div class="cta-desc">Suivi de votre enfant et présentation de l'outil.</div><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&color=0d0d12&bgcolor=f7f5f0&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" width="140" loading="lazy" style="border-radius:6px"><a class="cta-link" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank">Calendly ↗</a></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<script src="script.js"></script>
+</body>
+</html>
